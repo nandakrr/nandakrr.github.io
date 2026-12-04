@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Burp XML to ARTEX HAR</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="hero">
+      <div class="eyebrow"><span class="dot"></span> LOCAL FILE PROCESSING</div>
+      <h1>Burp XML <span aria-hidden="true">→</span> ARTEX HAR</h1>
+      <p>Turn Burp’s <strong>Save items</strong> export into focused HAR 1.2 files. The selected file is read in your browser; it is never uploaded.</p>
+      <div class="facts"><span>16 MiB maximum per part</span><span>500 entries maximum per part</span><span>Raw request and response bodies retained</span></div>
+    </header>
+
+    <section class="card" aria-labelledby="file-heading">
+      <div class="step"><span>01</span><h2 id="file-heading">Choose the Burp XML file</h2></div>
+      <p class="hint">In Burp, select the items you need in the site map and choose <strong>Save items</strong>. That creates XML, even when the filename has no extension.</p>
+      <label class="file-box" for="file"><span class="file-icon">⇧</span><strong>Choose XML export</strong><small id="file-info">No file selected</small></label>
+      <input id="file" type="file" accept=".xml,.txt,.burp,*/*">
+      <button id="inventory" type="button" class="button secondary">Scan inventory</button>
+    </section>
+
+    <section class="card" aria-labelledby="filter-heading">
+      <div class="step"><span>02</span><h2 id="filter-heading">Choose useful traffic</h2></div>
+      <p class="hint">Select exact hosts. Click a branch to add its path prefix. A blank path filter includes every path on the selected hosts.</p>
+      <div class="columns">
+        <div><h3>Hosts <small>exact match</small></h3><div id="hosts" class="list empty" hidden></div><p class="placeholder">Run inventory to see hosts.</p></div>
+        <div><h3>Top path branches <small>click to include</small></h3><div id="branches" class="list" hidden></div><p class="placeholder">Select a host to see its branches.</p></div>
+      </div>
+      <label class="field-label" for="path-prefixes">Path prefixes <small>one per line, optional</small></label>
+      <textarea id="path-prefixes" rows="3" placeholder="/api/\n/graphql"></textarea>
+    </section>
+
+    <section class="card" aria-labelledby="output-heading">
+      <div class="step"><span>03</span><h2 id="output-heading">Create ARTEX-sized parts</h2></div>
+      <div class="settings">
+        <label>Filename prefix<input id="prefix" type="text" value="capture" maxlength="60" autocomplete="off"></label>
+        <label>Burp time zone offset<input id="offset" type="text" pattern="[+-][0-9]{2}:[0-9]{2}" spellcheck="false"></label>
+        <label>Maximum matched items <small>optional</small><input id="limit" type="number" min="1" placeholder="No limit"></label>
+      </div>
+      <p class="hint">Use the time offset shown by the machine that created the Burp export. For India Standard Time, use <code>+05:30</code>.</p>
+      <div class="folder-row"><button id="folder" type="button" class="button secondary">Choose output folder</button><span id="folder-info">No folder selected</span></div>
+      <p id="mode-info" class="hint"></p>
+      <button id="convert" type="button" class="button primary">Convert selected traffic</button>
+      <div class="meter"><progress id="progress" max="100" value="0"></progress><span id="progress-text"></span></div>
+      <div id="pending" class="pending" hidden><strong>HAR part ready</strong><span id="pending-info"></span><a id="pending-link" class="button primary" href="#">Download part and continue</a></div>
+      <p id="summary" class="summary" role="status" aria-live="polite">Choose a Burp XML file.</p>
+      <ul id="errors" class="errors"></ul>
+    </section>
+
+    <footer><strong>Next:</strong> Open ARTEX → Functions → Traffic → Import HAR, then choose each generated part. Captured cookies and tokens remain in those files, so keep them on your own machine.</footer>
+  </main>
+</body>
+</html>
